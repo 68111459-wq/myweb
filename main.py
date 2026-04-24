@@ -373,3 +373,104 @@ def login_api(username: str, password: str):
     )
 
 print("Edit by me")
+
+
+
+
+
+
+
+#@app.get('/api/grade')
+#def grade_api(score:float=None):
+
+
+# ==========================================
+# Assignment 3 DataTables AJAX
+# ==========================================
+
+from fastapi.responses import FileResponse
+
+# เปิดหน้า dt_book_list.html
+@app.get("/books")
+def books_page():
+    return FileResponse("dt_book_list.html")
+
+
+# API สำหรับ DataTables
+@app.get("/api/v1/product/list")
+def api_product_list():
+    return {
+        "data": [
+            {
+                "id": 1,
+                "title": "Database Book",
+                "category": "Computer",
+                "price": 450.00
+            },
+            {
+                "id": 2,
+                "title": "NextJS Book",
+                "category": "Computer",
+                "price": 500.00
+            },
+            {
+                "id": 3,
+                "title": "Tsubasa Cartoon",
+                "category": "Cartoon",
+                "price": 300.00
+            },
+            {
+                "id": 4,
+                "title": "Python Book",
+                "category": "Computer",
+                "price": 550.00
+            }
+        ]
+    }
+
+
+@app.get("/api/v1/product/list")
+def product_ajax():
+    db = SessionLocal()
+    try:
+        products = db.query(Product).all()
+
+        return {
+            "data": [
+                {
+                    "id": p.id,
+                    "image": p.image,
+                    "title": p.name,
+                    "price": p.price,
+                    "category": p.category.name if p.category else ""
+                }
+                for p in products
+            ]
+        }
+    finally:
+        db.close()
+
+
+# ==========================================
+
+
+#Unit test
+@app.get('/api/hello')
+def hello_api():
+    return {'message': 'API Works!'}
+
+
+@app.get("/api/grade")
+def grade(score: int):
+    if score >= 85:
+        g = "A"
+    elif score >= 75:
+        g = "B"
+    elif score >= 65:
+        g = "C"
+    elif score >= 50:
+        g = "D"
+    else:
+        g = "F"
+
+    return {"score": score, "grade": g}

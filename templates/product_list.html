@@ -1,43 +1,98 @@
 {% extends "master.html" %}
 
-
 {% block content %}
-<h2>Product List</h2>
 
+<h2>Product List</h2>
 
 <a href="/products/create" class="btn btn-primary mb-3">Add Product</a>
 
-
-<table class="table table-bordered">
+<table id="productTable" class="table table-bordered">
+  <thead>
     <tr>
-        <th>ID</th>
-        <th>Image</th>
-        <th>Name</th>
-        <th>Price</th>
-        <th>Category</th>
-        <th>Action</th>
+      <th>ID</th>
+      <th>Image</th>
+      <th>Name</th>
+      <th>Price</th>
+      <th>Category</th>
+      <th>Action</th>
     </tr>
-
-
-    {% for p in products %}
-    <tr>
-        <td>{{ p.id }}</td>
-        <td>
-            {% if p.image %}
-            <img src="/static/uploads/{{ p.image }}" width="80">
-            {% endif %}
-        </td>
-        <td>{{ p.name }}</td>
-        <td>{{ p.price }}</td>
-        <td>{{ p.category.name }}</td>
-        <td>
-            <a href="/products/edit/{{ p.id }}" class="btn btn-warning btn-sm">Edit</a>
-            <a href="/products/delete/{{ p.id }}" class="btn btn-danger btn-sm">Delete</a>
-        </td>
-    </tr>
-    {% endfor %}
+  </thead>
 </table>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    $('#productTable').DataTable({
+      ajax: {
+        url: '/api/v1/product/list',
+        dataSrc: 'data'
+      },
+      columns: [
+        { data: 'id' },
+
+        {
+          data: 'image',
+          render: function (data) {
+            if (data) {
+              return `<img src="/static/uploads/${data}" width="80">`;
+            }
+            return '';
+          }
+        },
+
+        { data: 'title' },
+        { data: 'price' },
+        { data: 'category' },
+
+        {
+          data: 'id',
+          render: function (data) {
+            return `
+                    <a href="/products/edit/${data}" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="/products/delete/${data}" class="btn btn-danger btn-sm">Delete</a>
+                    `;
+          }
+        }
+      ]
+    });
+  });
+</script>
+
 {% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
